@@ -1,0 +1,34 @@
+name: Build diagnostic APK
+on:
+  push:
+    branches: [diagnostics-v0.1]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Commit APK to diagnostic branch
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/GeminiWatchDiagnostics-v0.1.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/GeminiWatchDiagnostics-v0.1.apk
+          if git diff --cached --quiet; then echo "APK unchanged"; else git commit -m "Add built diagnostic APK"; git push origin HEAD:diagnostics-v0.1; fi
