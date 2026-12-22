@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_description">Optional diagnostic: inspect visible UI labels and editable fields in the foreground app while you test Gemini. Data stays on this watch.</string>
+</resources>
